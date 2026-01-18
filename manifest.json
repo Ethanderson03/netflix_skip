@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Netflix Auto Skip",
-  "version": "1.0",
-  "description": "Automatically skips intros, recaps, and outros on Netflix",
+  "name": "Streaming Auto Skip",
+  "version": "1.1",
+  "description": "Automatically skips intros, recaps, and outros on Netflix and Crunchyroll",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
@@ -13,7 +13,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*.netflix.com/*"],
+      "matches": ["*://*.netflix.com/*", "*://*.crunchyroll.com/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

@@ -18,5 +18,5 @@ toggle.addEventListener('change', () => {
 });
 
 function updateStatus(isEnabled) {
-  status.textContent = isEnabled ? 'Skipping intros & outros' : 'Disabled';
+  status.textContent = isEnabled ? 'Active on Netflix & Crunchyroll' : 'Disabled';
 }

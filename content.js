@@ -1,26 +1,27 @@
-// Netflix Auto Skip - Content Script
-// Automatically clicks skip buttons for intros, recaps, and outros
+// Streaming Auto Skip - Content Script
+// Automatically clicks skip buttons for intros, recaps, and outros on Netflix and Crunchyroll
 
 (function() {
   'use strict';
 
   let isEnabled = true;
+  const LOG_PREFIX = '[Streaming Auto Skip]';
 
   // Load initial state and listen for changes
   chrome.storage.sync.get(['enabled'], (result) => {
     isEnabled = result.enabled !== false;
-    console.log('[Netflix Auto Skip] Enabled:', isEnabled);
+    console.log(LOG_PREFIX, 'Enabled:', isEnabled);
   });
 
   chrome.storage.onChanged.addListener((changes) => {
     if (changes.enabled) {
       isEnabled = changes.enabled.newValue !== false;
-      console.log('[Netflix Auto Skip] Toggled:', isEnabled);
+      console.log(LOG_PREFIX, 'Toggled:', isEnabled);
     }
   });
 
   // Selectors for Netflix skip buttons
-  const SKIP_SELECTORS = [
+  const NETFLIX_SELECTORS = [
     '[data-uia="player-skip-intro"]',           // Skip Intro
     '[data-uia="player-skip-recap"]',           // Skip Recap
     '[data-uia="player-skip-preplay"]',         // Skip Preview
@@ -29,7 +30,19 @@
     '[data-uia="player-skip-credits"]'          // Skip Credits
   ];
 
-  const COMBINED_SELECTOR = SKIP_SELECTORS.join(', ');
+  // Selectors for Crunchyroll skip buttons
+  const CRUNCHYROLL_SELECTORS = [
+    '[data-testid="skipIntroText"]',            // Skip Intro button
+    '[data-testid="vilosSkipIntroContainer"]',  // Skip Intro container
+    '.skip-intro-button',                        // Skip Intro class
+    '[class*="skip-button"]',                    // Any skip button
+    '[class*="skipIntro"]',                      // Skip intro variations
+    '[data-testid="skipRecapText"]',            // Skip Recap
+    '[data-testid="vilosSkipRecapContainer"]'   // Skip Recap container
+  ];
+
+  const ALL_SELECTORS = [...NETFLIX_SELECTORS, ...CRUNCHYROLL_SELECTORS];
+  const COMBINED_SELECTOR = ALL_SELECTORS.join(', ');
 
   // Click any visible skip button
   function clickSkipButtons() {
@@ -38,7 +51,10 @@
     const buttons = document.querySelectorAll(COMBINED_SELECTOR);
     buttons.forEach(button => {
       if (button.offsetParent !== null) { // Check if visible
-        console.log('[Netflix Auto Skip] Clicking:', button.getAttribute('data-uia') || button.className);
+        const identifier = button.getAttribute('data-uia') ||
+                          button.getAttribute('data-testid') ||
+                          button.className;
+        console.log(LOG_PREFIX, 'Clicking:', identifier);
         button.click();
       }
     });
@@ -64,7 +80,9 @@
         childList: true,
         subtree: true
       });
-      console.log('[Netflix Auto Skip] Extension loaded and watching for skip buttons');
+      const site = window.location.hostname.includes('netflix') ? 'Netflix' :
+                   window.location.hostname.includes('crunchyroll') ? 'Crunchyroll' : 'Unknown';
+      console.log(LOG_PREFIX, `Extension loaded on ${site}, watching for skip buttons`);
     } else {
       setTimeout(startObserving, 100);
     }
